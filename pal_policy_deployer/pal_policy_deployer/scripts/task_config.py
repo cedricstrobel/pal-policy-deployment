@@ -22,6 +22,16 @@ import yaml
 
 CONFIG = os.path.join(rospkg.RosPack().get_path("pal_policy_deployer"), "config")
 TASK_ONLY = ("robot", "instruction", "scene", "name", "record_task")  # Not copied into the deployment config.
+# Configs name paths in /catkin_ws, the dev container's workspace. Without the container (pixi),
+# PAL_CATKIN_WS is the workspace that stands in for it. Unset: paths stay as they are.
+WORKSPACE = os.environ.get("PAL_CATKIN_WS", "").rstrip("/")
+
+
+def in_workspace(path):
+    """`path` with a leading /catkin_ws replaced by $PAL_CATKIN_WS, if that is set."""
+    if WORKSPACE and isinstance(path, str) and (path == "/catkin_ws" or path.startswith("/catkin_ws/")):
+        return WORKSPACE + path[len("/catkin_ws"):]
+    return path
 
 
 def _path(kind, name):
@@ -55,7 +65,8 @@ def deployment_config(task, robot_path):
             config[key] = dict(config[key], **value)
         else:
             config[key] = value
-    directory = os.path.join(tempfile.gettempdir(), "pal_policy_configs")
+    config = {key: in_workspace(value) for key, value in config.items()}
+    directory =os.path.join(tempfile.gettempdir(), "pal_policy_configs")
     os.makedirs(directory, exist_ok=True)
     path = os.path.join(directory, "{}__{}.yaml".format(
         task["name"], os.path.basename(robot_path)[:-5]))

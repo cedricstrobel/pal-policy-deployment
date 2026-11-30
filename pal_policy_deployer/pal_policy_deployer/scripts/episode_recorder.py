@@ -57,7 +57,7 @@ from std_srvs.srv import SetBool, SetBoolResponse
 
 from check_start_distribution import load_distribution
 from policy_supervisor import Job
-from task_config import node_config
+from task_config import in_workspace, node_config
 
 OUTCOMES = ["success", "success_suboptimal", "success_side_effect", "failure"]
 CATEGORIES = ["reaching", "grasp", "manipulation", "sequencing_semantic", "collision", "hardware",
@@ -494,7 +494,8 @@ class Recorder(object):
 
 def main():
     rospy.init_node("episode_recorder")
-    root = os.path.expanduser(rospy.get_param("~record_dir", "/catkin_ws/ias-nas/home/oopsie-data"))
+    root = in_workspace(os.path.expanduser(
+        rospy.get_param("~record_dir", "/catkin_ws/ias-nas/home/oopsie-data")))
     if not os.path.isdir(root):
         os.makedirs(root)
     task, config_path, config = node_config()

@@ -1,0 +1,56 @@
+{
+  "name": "ROS Noetic - pal-policy-deployment",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  // The repo becomes a package folder in /catkin_ws/src, as the task configs and README expect.
+  "workspaceMount": "source=${localWorkspaceFolder},target=/catkin_ws/src/pal-policy-deployment,type=bind",
+  "workspaceFolder": "/catkin_ws/src/pal-policy-deployment",
+
+  // Runs on the host before the container starts: create the folders that get mounted and
+  // let the container open windows (RViz) on your X display.
+  "initializeCommand": "mkdir -p \"$HOME/pal_ws/models\" \"$HOME/pal_ws/ias-nas\" \"$HOME/.ssh\" && (xhost +SI:localuser:$(id -un) >/dev/null 2>&1 || true)",
+
+  "mounts": [
+    // ONNX models: task configs use /catkin_ws/src/models/<name>/...
+    "source=${localEnv:HOME}/pal_ws/models,target=/catkin_ws/src/models,type=bind",
+    // Recorded episodes: /catkin_ws/ias-nas/home/oopsie-data/<task>/<date>/<episode_id>/
+    "source=${localEnv:HOME}/pal_ws/ias-nas,target=/catkin_ws/ias-nas,type=bind",
+    // ssh keys for kangaroo_doctor and pal_deploy (pal@kangaroo-5c, pal@talos-7c)
+    "source=${localEnv:HOME}/.ssh,target=/home/ros/.ssh,type=bind",
+    // X11 for RViz
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
+  ],
+
+  "runArgs": [
+    // ROS 1 needs host networking: the robot's nodes connect back to ours on random ports.
+    "--network=host",
+    "--ipc=host",
+    "--gpus=all",
+    "--device=/dev/dri"
+  ],
+
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "QT_X11_NO_MITSHM": "1",
+    "NVIDIA_DRIVER_CAPABILITIES": "all"
+  },
+
+  "remoteUser": "ros",
+  "updateRemoteUserUID": true,
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "redhat.vscode-xml",
+        "redhat.vscode-yaml"
+      ]
+    }
+  }
+}

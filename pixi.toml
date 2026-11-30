@@ -1,0 +1,52 @@
+# ROS 1 Noetic from RoboStack, without Docker or root.
+#   pixi run setup   # once: creates the catkin workspace (default ~/catkin_ws) and clones pal_statistics
+#   pixi run build   # catkin_make
+#   pixi shell       # a shell with ROS and the workspace sourced
+# See the README, "Without Docker (pixi / RoboStack)".
+[workspace]
+name = "pal-policy-deployment"
+channels = ["robostack-noetic", "conda-forge"]
+platforms = ["linux-64"]
+
+[activation]
+scripts = ["pixi/activate.sh"]
+
+[dependencies]
+# ROS
+ros-noetic-desktop = "*"
+ros-noetic-moveit-msgs = "*"
+ros-noetic-controller-manager = "*"
+ros-noetic-controller-manager-msgs = "*"
+ros-noetic-control-msgs = "*"
+ros-noetic-kdl-parser = "*"
+ros-noetic-kdl-parser-py = "*"
+ros-noetic-urdfdom-py = "*"
+ros-noetic-cv-bridge = "*"
+ros-noetic-interactive-markers = "*"
+ros-noetic-tf2-ros = "*"
+ros-noetic-message-filters = "*"
+ros-noetic-diagnostic-msgs = "*"
+ros-noetic-rosbag = "*"
+python-orocos-kdl = "*"
+# C++ libraries of pal_policy_inferer / pal_policy_preprocessor
+# (Boost, yaml-cpp and OpenCV come with ROS, in the versions RoboStack built against.)
+onnxruntime-cpp = "1.17.*"
+eigen = "*"
+zlib = "*"
+# Python
+numpy = "*"
+pyyaml = "*"
+# ROS 1 message generation (genmsg) breaks with empy 4.
+empy = "3.*"
+# Build tools
+compilers = "*"
+cmake = "*"
+make = "*"
+pkg-config = "*"
+git = "*"
+openssh = "*"
+
+[tasks]
+setup = "bash pixi/setup_ws.sh"
+build = "bash pixi/build.sh"
+clean = "rm -rf \"$PAL_CATKIN_WS/build\" \"$PAL_CATKIN_WS/devel\""

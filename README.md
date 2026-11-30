@@ -37,11 +37,51 @@ end-effector policy adds `pal_training_ik` between the inferer and the bridge.
 
 ## Setup
 
+### Dev container (ROS Noetic)
+
+[`.devcontainer/`](.devcontainer/) has ROS Noetic, ONNX Runtime 1.17.0 and the dependencies.
+In VS Code: **Dev Containers: Reopen in Container**. The first start builds the workspace.
+
+| Host | Container |
+| --- | --- |
+| this repo | `/catkin_ws/src/pal-policy-deployment` |
+| `~/pal_ws/models` | `/catkin_ws/src/models` (ONNX models the task configs point to) |
+| `~/pal_ws/ias-nas` | `/catkin_ws/ias-nas` (recorded episodes) |
+| `~/.ssh` | `/home/ros/.ssh` (for `kangaroo_doctor`) |
+
+The container uses the host network. To talk to the robot, set
+`export ROS_MASTER_URI=http://kangaroo-5c:11311`. `subscriber_controller` and
+`kangaroo_pal_physics_simulator` are not built in the container: they need PAL's private packages.
+
+Your user must be in the `docker` group: `sudo usermod -aG docker $USER`, then log out and in.
+
+### Without Docker (pixi / RoboStack)
+
+[`pixi.toml`](pixi.toml) installs ROS Noetic from [RoboStack](https://robostack.github.io/) into
+`.pixi/` in this repo. It needs no root and no Docker.
+
+```bash
+pixi install       # once, downloads ROS (a few GB)
+pixi run setup     # once, creates ~/catkin_ws and clones pal_statistics 1.5.2
+pixi run build     # catkin_make in ~/catkin_ws
+ROS_MASTER_URI=http://kangaroo-5c:11311 pixi shell   # ROS and the workspace sourced
+```
+
+`~/catkin_ws` has the layout of `/catkin_ws` in the container: `src/pal-policy-deployment` links
+to this repo, ONNX models go in `src/models/`, episodes in `ias-nas/`. pixi sets `PAL_CATKIN_WS`
+to it (change it by exporting `PAL_CATKIN_WS` before `pixi shell`), and `task_config.py` and the
+episode recorder then read `/catkin_ws/...` in configs as `$PAL_CATKIN_WS/...`. Without
+`PAL_CATKIN_WS` (robot, container) paths are used as written.
+
+Not built: `subscriber_controller` and `kangaroo_pal_physics_simulator` (PAL's private packages).
+
+### Build
+
 ```bash
 cd /catkin_ws && catkin_make && source devel/setup.bash
 ```
 
-ONNX Runtime 1.17.0 (once per machine):
+ONNX Runtime 1.17.0 (once per machine, already in the dev container):
 
 ```bash
 cd /tmp
