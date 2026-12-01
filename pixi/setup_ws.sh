@@ -25,7 +25,14 @@ if [ ! -d "$WS/src/pal_statistics" ]; then
     https://github.com/pal-robotics/pal_statistics.git "$WS/src/pal_statistics"
 fi
 
+# moveit_msgs as on the robot (Melodic 0.10.1). Noetic's 0.11 has other GetPositionFK/IK
+# checksums, so /compute_fk calls to the robot's move_group would fail.
+if [ ! -d "$WS/src/robot_msgs/moveit_msgs" ]; then
+  git -c advice.detachedHead=false clone --depth 1 --branch 0.10.1 \
+    https://github.com/moveit/moveit_msgs.git "$WS/src/robot_msgs/moveit_msgs"
+fi
+
 echo "Workspace ready: $WS"
 echo "  src/pal-policy-deployment -> $REPO"
 echo "  src/models: put the ONNX models here (task configs: /catkin_ws/src/models/...)"
-echo "Next: pixi run build"
+echo "Next: pixi run fetch-robot (needs the robot), then pixi run build"

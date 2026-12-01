@@ -62,8 +62,9 @@ Your user must be in the `docker` group: `sudo usermod -aG docker $USER`, then l
 
 ```bash
 pixi install       # once, downloads ROS (a few GB)
-pixi run setup     # once, creates ~/catkin_ws and clones pal_statistics 1.5.2
-pixi run build     # catkin_make in ~/catkin_ws
+pixi run setup        # once, creates ~/catkin_ws, clones pal_statistics 1.5.2 and moveit_msgs 0.10.1
+pixi run fetch-robot  # once (robot on), copies PAL files from pal@kangaroo-5c, see below
+pixi run build        # catkin_make in ~/catkin_ws
 ROS_MASTER_URI=http://kangaroo-5c:11311 pixi shell   # ROS and the workspace sourced
 ```
 
@@ -74,6 +75,17 @@ episode recorder then read `/catkin_ws/...` in configs as `$PAL_CATKIN_WS/...`. 
 `PAL_CATKIN_WS` (robot, container) paths are used as written.
 
 Not built: `subscriber_controller` and `kangaroo_pal_physics_simulator` (PAL's private packages).
+
+The robot runs ROS Melodic with PAL's packages. `pixi run fetch-robot` copies over ssh (your key
+must be in the robot's `~/.ssh/authorized_keys`; `PAL_ROBOT` changes the target):
+
+- `/tmp/robot_type.yaml`, which the `subscriber_controller` launch reads;
+- `kangaroo_controller_configuration` and `pal_local_joint_control` (launch and param files) into
+  `~/catkin_ws/robot_share`, which pixi adds to `ROS_PACKAGE_PATH`;
+- PAL's `controller_manager_msgs` 0.5.4, built in `~/catkin_ws/src/robot_msgs`.
+
+`moveit_msgs` 0.10.1 (Melodic) is built there too. With Noetic's versions the `switch_controller`
+and `/compute_fk` calls to the robot fail: their message checksums differ.
 
 ### Build
 

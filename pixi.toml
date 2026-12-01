@@ -48,5 +48,6 @@ openssh = "*"
 
 [tasks]
 setup = "bash pixi/setup_ws.sh"
+fetch-robot = "bash pixi/fetch_robot.sh"
 build = "bash pixi/build.sh"
 clean = "rm -rf \"$PAL_CATKIN_WS/build\" \"$PAL_CATKIN_WS/devel\""
