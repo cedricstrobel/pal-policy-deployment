@@ -37,6 +37,8 @@ end-effector policy adds `pal_training_ik` between the inferer and the bridge.
 
 ## Setup
 
+To deploy without Docker (experimental), see [pixi/README.md](pixi/README.md).
+
 ```bash
 cd /catkin_ws && catkin_make && source devel/setup.bash
 ```

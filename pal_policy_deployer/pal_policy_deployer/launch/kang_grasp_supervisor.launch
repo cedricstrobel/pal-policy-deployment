@@ -9,7 +9,7 @@
   <arg name="require_ready" default="true" doc="Refuse ~start while ~readiness is not ready." />
   <arg name="start_controllers" default="false" doc="false when kang_grasp_controllers.launch already runs." />
   <arg name="record" default="true" doc="Run episode_recorder.py; recording itself is switched on the web page." />
-  <arg name="record_dir" default="/catkin_ws/ias-nas/home/oopsie-data" doc="Episodes go to record_dir/task/date/episode." />
+  <arg name="record_dir" default="$(optenv PAL_RECORD_DIR /catkin_ws/ias-nas/home/oopsie-data)" doc="Episodes go to record_dir/task/date/episode." />
   <arg name="operator" default="operator1" doc="Pseudonym in the oopsie-data metadata; keep it the same across sessions." />
   <arg name="instruction" default="" doc="Replaces the task's instruction in the episode metadata." />
   <arg name="arrangement" default="" doc="Replaces the task's scene arrangement in the episode metadata." />

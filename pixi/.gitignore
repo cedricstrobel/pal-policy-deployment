@@ -1,0 +1,5 @@
+.pixi/
+ws/
+# PAL proprietary files: never commit
+pal_config/
+pal_config.*/
