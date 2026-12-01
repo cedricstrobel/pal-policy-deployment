@@ -39,8 +39,15 @@ def _load(path):
 
 
 def load_task(name):
-    task = _load(_path("tasks", name))
+    path = _path("tasks", name)
+    task = _load(path)
     task["name"] = os.path.basename(name[:-5] if name.endswith(".yaml") else name)
+    # A relative model_path is relative to the task file, so a task can ship its own model
+    # folder (e.g. only params/env.yaml with the gains) in this repository.
+    model = task.get("model")
+    if isinstance(model, dict) and model.get("model_path") and not os.path.isabs(model["model_path"]):
+        model["model_path"] = os.path.normpath(
+            os.path.join(os.path.dirname(os.path.abspath(path)), model["model_path"]))
     return task
 
 

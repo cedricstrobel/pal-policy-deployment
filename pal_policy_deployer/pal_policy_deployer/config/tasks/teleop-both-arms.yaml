@@ -1,0 +1,12 @@
+# Both arms and both jaws commanded from outside (VR teleop, data collection, an imitation
+# learning policy), through kangaroo_adapter's bridge and command relay into the gravity bridge.
+# Only the controllers are used:
+#   roslaunch pal_policy_deployer kang_grasp_controllers.launch task:=teleop-both-arms
+# No supervisor and no inferer: there is no RL model.
+robot: both_arms_gravcomp
+instruction: Teleoperation of both arms
+
+model:
+  # Relative to this file. There is no ONNX model; the spawner only reads the gains in
+  # params/env.yaml next to this path (preset v36, see that file).
+  model_path: ../models/teleop-both-arms/model.onnx
