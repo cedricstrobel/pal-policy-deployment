@@ -14,6 +14,8 @@ find_package(catkin REQUIRED COMPONENTS
   interactive_markers
 )
 
+set(ONNXRUNTIME_INCLUDE_DIR /opt/onnxruntime/include CACHE PATH "ONNX Runtime headers")
+set(ONNXRUNTIME_LIB_DIR /opt/onnxruntime/lib CACHE PATH "ONNX Runtime libraries")
 find_package(Eigen3 REQUIRED NO_MODULE)
 
 catkin_package(
@@ -22,11 +24,11 @@ catkin_package(
 )
 
 ########################
-include_directories(SYSTEM ${Boost_INCLUDE_DIRS} ${catkin_INCLUDE_DIRS} ${EIGEN3_INCLUDE_DIRS} /opt/onnxruntime/include)
+include_directories(SYSTEM ${Boost_INCLUDE_DIRS} ${catkin_INCLUDE_DIRS} ${EIGEN3_INCLUDE_DIRS} ${ONNXRUNTIME_INCLUDE_DIR})
 include_directories(
   include
 )
-link_directories(/opt/onnxruntime/lib)
+link_directories(${ONNXRUNTIME_LIB_DIR})
 
 ########################
 add_executable(interactive_marker src/interactive_marker_node.cpp)

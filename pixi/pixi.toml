@@ -1,0 +1,41 @@
+[workspace]
+name = "pal-policy-deployment"
+channels = ["https://prefix.dev/robostack-noetic", "conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+ros-noetic-ros-base = "*"
+ros-noetic-kdl-parser = "*"
+ros-noetic-kdl-parser-py = "*"
+ros-noetic-urdf = "*"
+ros-noetic-urdfdom-py = "*"
+ros-noetic-interactive-markers = "*"
+ros-noetic-tf = "*"
+ros-noetic-tf2-ros = "*"
+ros-noetic-cv-bridge = "*"
+ros-noetic-control-msgs = "*"
+ros-noetic-controller-manager = "*"
+ros-noetic-controller-manager-msgs = "*"
+ros-noetic-moveit-msgs = "*"
+ros-noetic-rviz = "*"
+onnxruntime-cpp = "1.17.*"  # same release series as the Docker image
+yaml-cpp = "*"
+eigen = "*"
+zlib = "*"
+compilers = "*"
+cmake = "<4"
+empy = "3.3.*"  # Noetic message generation breaks with empy 4
+make = "*"
+git = "*"
+ninja = "*"
+pkg-config = "*"
+
+[activation]
+scripts = ["scripts/activate.sh"]
+
+[tasks]
+setup = "bash scripts/setup_ws.sh"
+build = { cmd = "bash scripts/build.sh", depends-on = ["setup"] }
+check = "bash -c 'source scripts/activate.sh && python scripts/check_stack.py'"
+fetch-pal-config = "bash scripts/fetch_pal_config.sh"
+set-robot-type = "bash scripts/set_robot_type.sh"
